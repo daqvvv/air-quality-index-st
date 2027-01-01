@@ -17,7 +17,7 @@
 <small>WAQI</small>
 <script>
 const TOKEN = "9e1a5e9c23a5205e99e12ef72e39b450f0df4b8d";
-const STATION = "A416785";
+const STATION = "A472477";
 const $ = id => document.getElementById(id);
 
 async function load() {
@@ -28,7 +28,10 @@ async function load() {
     const age = Date.now() - new Date(data?.time?.iso);
     if (status !== "ok" || v === undefined || !(age < 3 * 3600e3)) throw new Error();
     $("aqi").textContent = v;
-    $("status").textContent = v <= 100 ? "AMAN" : "NO";
+    $("status").textContent =
+  v <= 50 ? "GOOD" :
+  v <= 100 ? "MODERATE" :
+  v <= 200 ? "UNHEALTHY" : "HAZARDOUS";
   } catch {
     $("aqi").textContent = "–";
     $("status").textContent = "NO DATA";
