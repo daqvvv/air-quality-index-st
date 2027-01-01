@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fff;--fg:#000}
+  @media (prefers-color-scheme:dark){:root{--bg:#191919;--fg:#eee}}
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+  #aqi{font-size:48px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  #status{font-size:13px;letter-spacing:2px;margin-top:6px}
+  small{position:fixed;right:6px;bottom:4px;font-size:8px;opacity:.4}
+</style>
+<div id="aqi">–</div>
+<div id="status"></div>
+<small>WAQI</small>
+<script>
+const TOKEN = "9e1a5e9c23a5205e99e12ef72e39b450f0df4b8d";
+const STATION = "A416785";
+const $ = id => document.getElementById(id);
+
+async function load() {
+  try {
+    const r = await fetch(`https://api.waqi.info/feed/${STATION}/?token=${TOKEN}`, {cache: "no-store"});
+    const {status, data} = await r.json();
+    const v = data?.iaqi?.pm25?.v;
+    const age = Date.now() - new Date(data?.time?.iso);
+    if (status !== "ok" || v === undefined || !(age < 3 * 3600e3)) throw new Error();
+    $("aqi").textContent = v;
+    $("status").textContent = v <= 100 ? "AMAN" : "NO";
+  } catch {
+    $("aqi").textContent = "–";
+    $("status").textContent = "NO DATA";
+  }
+}
+
+load();
+setInterval(load, 15 * 60e3);
+</script>
+</html>
